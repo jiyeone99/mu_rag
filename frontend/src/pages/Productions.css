@@ -1,0 +1,122 @@
+.productions { display: flex; flex-direction: column; gap: 40px; }
+
+.page-title {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #e8e8f0;
+}
+
+h2 {
+  font-size: 1.1rem;
+  color: #a78bfa;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* 배우 검색 */
+.actor-search {
+  background: #16161f;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+
+.search-row input {
+  flex: 1;
+  background: #0f0f14;
+  border: 1px solid #2a2a3a;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #e8e8f0;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.search-row input:focus { border-color: #a78bfa; }
+
+.search-row button {
+  background: #5b21b6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+
+.search-row button:hover { background: #6d28d9; }
+
+.schedule-result { margin-top: 20px; }
+
+.schedule-header {
+  font-weight: 600;
+  color: #c4b5fd;
+  margin-bottom: 12px;
+}
+
+.schedule-list { display: flex; flex-direction: column; gap: 6px; }
+
+.schedule-item {
+  display: grid;
+  grid-template-columns: 110px 60px 1fr 1fr;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #0f0f14;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.date { color: #a78bfa; }
+.time { color: #888; }
+.production { color: #e8e8f0; }
+.role { color: #c4b5fd; text-align: right; }
+
+/* 작품 목록 */
+.production-list { display: flex; flex-direction: column; gap: 28px; }
+
+.production-group {
+  background: #16161f;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.production-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #e8e8f0;
+  margin-bottom: 16px;
+}
+
+.seasons { display: flex; flex-direction: column; gap: 12px; }
+
+.season-card {
+  background: #0f0f14;
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.season-info {
+  display: flex;
+  gap: 16px;
+  font-size: 0.88rem;
+}
+
+.venue { color: #a78bfa; }
+.period { color: #888; }
+
+.synopsis {
+  font-size: 0.85rem;
+  color: #999;
+  line-height: 1.5;
+}
+
+.empty { color: #555; font-size: 0.9rem; }

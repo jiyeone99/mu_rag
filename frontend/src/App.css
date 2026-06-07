@@ -1,0 +1,43 @@
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 200px;
+  background: #16161f;
+  border-right: 1px solid #2a2a3a;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: fixed;
+  height: 100vh;
+}
+
+.logo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #a78bfa;
+  padding: 0 8px 20px;
+  border-bottom: 1px solid #2a2a3a;
+  margin-bottom: 8px;
+}
+
+.nav-item {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #888;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+
+.nav-item:hover { background: #1e1e2e; color: #ccc; }
+.nav-item.active { background: #2d1f5e; color: #a78bfa; font-weight: 600; }
+
+.content {
+  margin-left: 200px;
+  padding: 32px;
+  flex: 1;
+  max-width: 900px;
+}

@@ -1,0 +1,161 @@
+.recommend { display: flex; flex-direction: column; gap: 32px; }
+
+.recommend-controls {
+  background: #16161f;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.desc { color: #888; font-size: 0.9rem; }
+
+.control-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.control-row label { font-size: 0.85rem; color: #888; }
+
+.topn-buttons { display: flex; gap: 6px; }
+
+.topn-btn {
+  background: #0f0f14;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  color: #888;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  transition: all 0.15s;
+}
+.topn-btn.active { border-color: #a78bfa; color: #a78bfa; background: #1a1230; }
+
+.btn-recommend {
+  background: #5b21b6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 0.9rem;
+  margin-left: auto;
+  transition: background 0.15s;
+}
+.btn-recommend:hover { background: #6d28d9; }
+.btn-recommend:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 로딩 */
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px;
+  color: #888;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #2a2a3a;
+  border-top-color: #a78bfa;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 취향 프로파일 */
+.profile-section, .rec-section, .reason-section {
+  background: #16161f;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tag-profile { display: flex; flex-direction: column; gap: 10px; }
+
+.tag-bar {
+  display: grid;
+  grid-template-columns: 90px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+}
+
+.tag-name { font-size: 0.85rem; color: #c4b5fd; }
+
+.bar-track {
+  background: #1e1e2e;
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: linear-gradient(90deg, #5b21b6, #a78bfa);
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.tag-pct { font-size: 0.78rem; color: #666; text-align: right; }
+
+/* 추천 카드 */
+.rec-list { display: flex; flex-direction: column; gap: 12px; }
+
+.rec-card {
+  background: #0f0f14;
+  border: 1px solid #2a2a3a;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.rec-rank {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #5b21b6;
+  min-width: 32px;
+}
+
+.rec-body { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+.rec-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rec-title { font-size: 1rem; font-weight: 600; color: #e8e8f0; }
+.rec-score { font-size: 0.82rem; color: #a78bfa; }
+.rec-meta { font-size: 0.82rem; color: #666; }
+
+.rec-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.rec-tag {
+  background: #1a1230;
+  border: 1px solid #3d1d8a;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  color: #c4b5fd;
+}
+
+/* 추천 이유 */
+.reason-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reason-text p {
+  font-size: 0.9rem;
+  color: #aaa;
+  line-height: 1.7;
+}
