@@ -69,3 +69,22 @@ def get_actor_schedule(
             for casting, show, production in results
         ]
     }
+
+# 배우 목록 조회
+@router.get("/by-production/{production_id}")
+def get_actors_by_production(production_id: int, db: Session = Depends(get_db)):
+    """특정 공연에 등록된 배우 목록 조회 (캐스팅 기록 기반)"""
+    from ..models import Casting, Show
+    
+    actors = (
+        db.query(Actor)
+        .join(Casting, Casting.actor_id == Actor.id)
+        .join(Show, Casting.show_id == Show.id)
+        .filter(Show.production_id == production_id)
+        .distinct()
+        .all()
+    )
+    
+    # 캐스팅이 없으면 (직접 등록된 배우) actors 테이블에서 전체 조회
+    # → 이 경우는 없으니 그냥 반환
+    return [{"id": a.id, "name": a.name} for a in actors]

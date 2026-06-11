@@ -1,14 +1,19 @@
 import json
 import os
-import re
 import requests
+from openai import OpenAI
 from ..embedder import embed_texts
 from ..vector_store import get_collection
 from ..database import SessionLocal
 from ..models import Production, Show, Casting, Actor
+from .web_search import search_musical_info, format_search_results
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "gemma3:4b"
+# OLLAMA_URL = "http://localhost:11434/api/generate"
+# OLLAMA_MODEL = "gemma3:4b"
+
+# OpenAI 클라이언트
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+OPENAI_MODEL = "gpt-4o-mini"
 
 collection = get_collection("production_docs")
 
@@ -150,14 +155,16 @@ def extract_actor_names(query: str) -> dict:
 [등록된 배우 목록]
 {actor_list_str}
 
+[등록된 작품 목록]
+프랑켄슈타인, 벤허, 하데스타운
+
 [규칙]
 1. 위 목록에 없는 이름이라도 사람 이름이라면 추출하세요.
-2. 공연 제목(프랑켄슈타인, 벤허, 하데스타운 등)은 배우가 아닙니다.
-3. 배우 이름이 전혀 없으면 include와 exclude 모두 빈 배열로 반환하세요.
+2. 배우/작품이 없으면 빈 배열/null로 반환하세요.
 4. 반드시 아래 JSON 형식으로만 답하세요. 설명 없이 JSON만 출력하세요.
 
 [출력 형식]
-{{"include": ["이름1", "이름2"], "exclude": ["이름3"]}}
+{{"include": ["이름1", "이름2"], "exclude": ["이름3"], "production": "작품제목 또는 null"}}
 
 [질의]
 {query}
@@ -165,14 +172,13 @@ def extract_actor_names(query: str) -> dict:
 [JSON]"""
 
     try:
-        response = requests.post(
-            OLLAMA_URL,
-            json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
-            timeout=60,
+        response = client.chat.completions.create(
+            model=OPENAI_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            response_format={"type": "json_object"},  # JSON 모드 강제
         )
-        response.raise_for_status()
-        raw = response.json()["response"].strip()
-        raw = raw.replace("```json", "").replace("```", "").strip()
+        raw = response.choices[0].message.content.strip()
         result = json.loads(raw)
 
         include_raw = result.get("include", [])
@@ -215,6 +221,7 @@ def extract_actor_names(query: str) -> dict:
             "include": [n for n in include_mapped if n in actor_name_set2],
             "exclude": [n for n in exclude_mapped if n in actor_name_set2],
             "not_in_db": not_in_db_include + not_in_db_exclude,
+            "production": result.get("production"),
         }
 
     except Exception as e:
@@ -274,28 +281,26 @@ def build_context(hits: list[dict]) -> str:
 
 # ── LLM 호출 ─────────────────────────────────────────────
 def call_llm(prompt: str) -> str:
-    response = requests.post(
-        OLLAMA_URL,
-        json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
-        timeout=180,
+    response = client.chat.completions.create(
+        model=OPENAI_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.3,
     )
-    response.raise_for_status()
-    return response.json()["response"].strip()
+    return response.choices[0].message.content.strip()
+
 
 
 # ── 메인 RAG 파이프라인 ───────────────────────────────────
 def ask(query: str) -> dict:
     actor_info = extract_actor_names(query)
-    # print(f"[DEBUG] actor_info: {actor_info}")  # 추가
     include_actors = actor_info["include"]
     exclude_actors = actor_info["exclude"]
     not_in_db = actor_info.get("not_in_db", [])
-    # print(f"[DEBUG] include: {include_actors}, exclude: {exclude_actors}, not_in_db: {not_in_db}")  # 추가
+    production_filter = actor_info.get("production")
 
     if include_actors or not_in_db:
-        # DB에 없는 배우가 있으면 먼저 안내
+        # DB에 없는 배우만 있는 경우 바로 안내
         if not_in_db and not include_actors:
-            # DB에 있는 배우가 아무도 없는 경우
             answer = f"'{', '.join(not_in_db)}'은(는) 데이터베이스에 등록되지 않은 배우입니다. 현재 등록된 배우 정보로만 검색이 가능합니다."
             return {
                 "query": query,
@@ -308,10 +313,12 @@ def ask(query: str) -> dict:
                 "sources": [],
             }
 
+        # shows 한 번만 조회
         shows = search_shows_by_actors(include_actors, exclude_actors)
-        # print(f"[DEBUG] shows count: {len(shows)}")  # 추가
-        if shows:
-            print(f"[DEBUG] shows[0]: {shows[0]}")   # 추가
+
+        # 작품 필터 적용
+        if production_filter and shows:
+            shows = [s for s in shows if production_filter in s["production"]]
 
         if not shows:
             if exclude_actors:
@@ -325,7 +332,6 @@ def ask(query: str) -> dict:
                     f"데이터에 존재하지 않습니다."
                 )
         else:
-            # 상위 10개만 LLM에 전달
             display_shows = shows[:10]
             shows_text = "\n".join(
                 f"  - {s['date']} {s['time']} | {s['production']} | {s['venue']}\n    캐스트: {s['cast']}"
@@ -337,9 +343,7 @@ def ask(query: str) -> dict:
 
             total = len(shows)
             more = f"\n  (외 {total - 10}개 회차 더 있음)" if total > 10 else ""
-
             context = f"[{actor_label} 출연 회차 - 총 {total}개]\n{shows_text}{more}"
-
         # DB에 없는 배우 안내 추가
         not_in_db_notice = ""
         if not_in_db:
@@ -371,16 +375,29 @@ def ask(query: str) -> dict:
         }
 
 
-    # 3. 일반 질의 → ChromaDB RAG
+    # 일반 질의 → ChromaDB RAG + 웹 검색
     hits = search_productions(query)
     context = build_context(hits)
 
+    # 웹 검색 결과 추가
+    web_results = search_musical_info(query)
+    web_context = format_search_results(web_results)
+
+    if web_context:
+        full_context = f"{context}\n\n[웹 검색 결과 - 최신 정보]\n{web_context}"
+    else:
+        full_context = context
+
     prompt = f"""당신은 뮤지컬/연극 정보를 안내하는 어시스턴트입니다.
-아래 제공된 공연 정보만을 바탕으로 질문에 답하세요.
+아래 제공된 공연 정보를 바탕으로 질문에 답하세요.
+DB 정보와 웹 검색 결과가 함께 있을 경우, 최신 정보를 우선하되 출처를 구분해서 답하세요.
 정보에 없는 내용은 "해당 정보가 없습니다"라고 답하세요.
 
-[공연 정보]
+[공연 정보 (DB)]
 {context}
+
+[웹 검색 결과 (최신)]
+{web_context if web_context else "검색 결과 없음"}
 
 [질문]
 {query}
@@ -393,5 +410,6 @@ def ask(query: str) -> dict:
         "answer": answer,
         "mode": "rag_search",
         "sources": [h["metadata"]["title"] for h in hits],
+        "web_sources": [r["url"] for r in web_results],
         "scores": [h["score"] for h in hits],
     }

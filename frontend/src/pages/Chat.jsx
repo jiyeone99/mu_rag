@@ -39,6 +39,7 @@ export default function Chat() {
         content: data.answer,
         mode: data.mode,
         sources: data.sources,
+        web_sources: data.web_sources,
         include_actors: data.include_actors,
         exclude_actors: data.exclude_actors,
         not_in_db: data.not_in_db,      // 이 줄 있는지 확인
@@ -114,6 +115,20 @@ export default function Chat() {
                   </span>
                 </div>
               )}
+              {msg.mode === 'rag_search' && (
+                <div className="msg-meta">
+                    {msg.sources?.length > 0 && (
+                    <span className="meta-tag source">
+                        DB: {[...new Set(msg.sources)].join(', ')}
+                    </span>
+                    )}
+                    {msg.web_sources?.length > 0 && (
+                    <span className="meta-tag web-source">
+                        🌐 웹 검색 {msg.web_sources.length}건
+                    </span>
+                    )}
+                </div>
+                )}
             </div>
           </div>
         ))}

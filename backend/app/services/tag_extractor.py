@@ -1,11 +1,16 @@
 import json
 import requests
+import os
+from openai import OpenAI
 from .tag_schema import OFFICIAL_TAGS, SOURCE_LLM, SOURCE_SUGGESTED, is_official, get_category
 from ..database import SessionLocal
 from ..models import ProductionTag
 
-OLLAMA_URL  = "http://localhost:11434/api/generate"
-OLLAMA_MODEL = "gemma3:4b"
+# OLLAMA_URL  = "http://localhost:11434/api/generate"
+# OLLAMA_MODEL = "gemma3:4b"
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+OPENAI_MODEL = "gpt-4o-mini"
 
 
 def extract_tags_from_review(review_text: str) -> dict:
@@ -61,31 +66,24 @@ def extract_tags_from_review(review_text: str) -> dict:
 }}
 
 [후기]
-{review_text}
-
-[JSON]"""
-
-    response = requests.post(
-        OLLAMA_URL,
-        json={"model": OLLAMA_MODEL, "prompt": prompt, "stream": False},
-        timeout=180,
-    )
-    response.raise_for_status()
-    raw = response.json()["response"].strip()
-
-    # JSON 파싱 (LLM이 markdown 코드블록으로 감쌀 수 있어서 정제)
-    raw = raw.replace("```json", "").replace("```", "").strip()
-
+{review_text}"""
+    
     try:
+        response = client.chat.completions.create(
+            model=OPENAI_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0,
+            response_format={"type": "json_object"},
+        )
+        raw = response.choices[0].message.content.strip()
         result = json.loads(raw)
-    except json.JSONDecodeError:
-        # 파싱 실패 시 빈 결과 반환 (서버 에러 대신 graceful 처리)
-        return {"official": [], "suggested": [], "raw": raw}
-
-    return {
-        "official":  result.get("official", []),
-        "suggested": result.get("suggested", []),
-    }
+        return {
+            "official": result.get("official", []),
+            "suggested": result.get("suggested", []),
+        }
+    except Exception as e:
+        print(f"[태그 추출 실패] {e}")
+        return {"official": [], "suggested": [], "raw": str(e)}
 
 
 def save_tags(production_id: int, tags: dict) -> dict:

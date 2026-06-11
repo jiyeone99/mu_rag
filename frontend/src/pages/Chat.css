@@ -109,6 +109,12 @@
 .meta-tag.source { background: #1a1230; color: #c4b5fd; border: 1px solid #4c1d95; }
 .meta-tag.not-in-db { background: #2a2010; color: #fbbf24; border: 1px solid #92400e; }
 
+.meta-tag.web-source {
+  background: #0f1a2e;
+  color: #60a5fa;
+  border: 1px solid #1e40af;
+}
+
 /* 로딩 버블 */
 .loading-bubble {
   background: #16161f;
